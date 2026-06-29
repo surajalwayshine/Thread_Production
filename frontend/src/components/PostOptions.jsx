@@ -13,6 +13,10 @@ import { FaRegTimesCircle } from "react-icons/fa";
 import useShowToast from "../hooks/useShowToast";
 
 const PostOptions = ({ post, author, onDelete }) => {
+        const handleReport = async () => {
+            if (!window.confirm("Report this post?")) return;
+            showToast("Success", "Reported post", "success");
+        };
     const showToast = useShowToast();
 
     const placeholder = (msg) => () => showToast("Info", msg + " (not implemented)", "info");
@@ -32,9 +36,14 @@ const PostOptions = ({ post, author, onDelete }) => {
         showToast("Success", `Blocked ${author?.username}`, "success");
     };
 
-    const handleReport = async () => {
-        if (!window.confirm("Report this post?")) return;
-        showToast("Success", "Reported post", "success");
+    const handleSave = async () => {
+        try {
+            await fetch(`/api/posts/bookmark/${post._id}`, { method: "PUT", credentials: "include" });
+            showToast("Success", "Post saved", "success");
+        } catch (err) {
+            console.error(err);
+            showToast("Error", "Failed to save post", "error");
+        }
     };
 
     return (
@@ -48,7 +57,7 @@ const PostOptions = ({ post, author, onDelete }) => {
                 onMouseDown={(e) => e.stopPropagation()}
             />
             <MenuList onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}>
-                <MenuItem icon={<FiSave />} onClick={placeholder("Save")}>
+                <MenuItem icon={<FiSave />} onClick={handleSave}>
                     Save
                 </MenuItem>
                 <MenuItem icon={<FaRegTimesCircle />} onClick={placeholder("Not interested")}>
@@ -75,7 +84,7 @@ const PostOptions = ({ post, author, onDelete }) => {
                     Add to feed
                 </MenuItem>
                 <MenuDivider />
-                <MenuItem icon={<BsFillHeartFill />} onClick={placeholder("Like or Save")}>Save</MenuItem>
+                <MenuItem icon={<BsFillHeartFill />} onClick={handleSave}>Save</MenuItem>
                 {onDelete && (
                     <>
                         <MenuDivider />

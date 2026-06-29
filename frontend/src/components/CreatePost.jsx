@@ -1,5 +1,6 @@
 import { AddIcon } from "@chakra-ui/icons";
 import {
+	Box,
 	Button,
 	CloseButton,
 	Flex,
@@ -154,86 +155,151 @@ const CreatePost = () => {
 				position={"fixed"}
 				bottom={10}
 				right={5}
-				bg={useColorModeValue("gray.300", "gray.dark")}
+				leftIcon={<AddIcon />}
+				colorScheme="blue"
+				borderRadius="full"
+				size={{ base: "lg", sm: "lg" }}
+				shadow="lg"
 				onClick={() => { onOpen(); setCreateOpen(true); }}
-				size={{ base: "sm", sm: "md" }}
+				_hover={{ transform: "scale(1.05)", shadow: "xl" }}
+				transition="all 0.2s"
 			>
-				<AddIcon />
+				Create Post
 			</Button>
 
 			<Modal isOpen={isOpen} onClose={() => { onClose(); setCreateOpen(false); }}>
 				<ModalOverlay />
 
-				<ModalContent>
-					<ModalHeader>Create Post</ModalHeader>
+				<ModalContent maxW="500px">
+					<ModalHeader borderBottom="1px solid" borderColor="gray.200">
+						Create New Post
+					</ModalHeader>
 					<ModalCloseButton />
 					<ModalBody pb={6}>
 						<FormControl>
 							<Textarea
-								placeholder='Post content goes here..'
+								placeholder='What would you like to share?'
 								onChange={handleTextChange}
 								value={postText}
+								minH="120px"
+								resize="vertical"
+								borderColor="gray.300"
+								_focus={{ borderColor: "blue.500", boxShadow: "0 0 0 1px blue.500" }}
 							/>
-							<Text fontSize='xs' fontWeight='bold' textAlign={"right"} m={"1"} color={"gray.800"}>
-								{remainingChar}/{MAX_CHAR}
+							<Flex justify="space-between" align="center" mt={2}>
+								<Text fontSize='xs' color={"gray.500"}>
+									{remainingChar} characters remaining
+								</Text>
+								<Text fontSize='xs' fontWeight='bold' color={remainingChar < 50 ? "red.500" : "gray.600"}>
+									{remainingChar}/{MAX_CHAR}
+								</Text>
+							</Flex>
+						</FormControl>
+
+						{/* Media Upload Section */}
+						<Box mt={6}>
+							<Text fontSize="sm" fontWeight="semibold" mb={3} color="gray.700">
+								Add Media (Optional)
+							</Text>
+
+							<Flex gap={3} wrap="wrap">
+								<Button
+									variant="outline"
+									size="sm"
+									leftIcon={<BsFillImageFill />}
+									onClick={() => imageRef.current.click()}
+									_hover={{ bg: "gray.50" }}
+								>
+									Photo
+								</Button>
+
+								<Button
+									variant="outline"
+									size="sm"
+									onClick={() => videoRef.current.click()}
+									_hover={{ bg: "gray.50" }}
+								>
+									Video
+								</Button>
+							</Flex>
+
+							<Text fontSize='xs' color='gray.500' mt={2}>
+								Video: MP4/MOV • Max 5 min • 100MB • 9:16 aspect ratio recommended
 							</Text>
 
 							<Input type='file' hidden ref={imageRef} onChange={(e) => { handleImageChange(e); setMediaType('image'); }} accept="image/*" />
-
-							<BsFillImageFill
-								style={{ marginLeft: "5px", cursor: "pointer" }}
-								size={16}
-								onClick={() => imageRef.current.click()}
-							/>
-
-							{/* Video upload controls */}
-							<Button variant="ghost" size="sm" ml={2} onClick={() => videoRef.current.click()}>
-								Upload Video
-							</Button>
 							<Input type='file' hidden ref={videoRef} onChange={handleVideoChange} accept="video/mp4,video/quicktime" />
+						</Box>
 
-							<Text fontSize='xs' color='gray.500' mt={2}>
-								Max length: 5 minutes (300s) · Max size: 100 MB · Formats: MP4, MOV · Recommended AR: 9:16
-							</Text>
-						</FormControl>
+						{/* Preview Section */}
+						{imgUrl && (
+							<Box mt={6}>
+								<Text fontSize="sm" fontWeight="semibold" mb={3} color="gray.700">
+									Preview
+								</Text>
 
-						{imgUrl && mediaType !== 'video' && (
-							<Flex mt={5} w={"full"} position={"relative"}>
-								<Image src={imgUrl} alt='Selected img' />
-								<CloseButton
-									onClick={() => {
-									setImgUrl("");
-									setMediaType(null);
-								}}
-									bg={"gray.800"}
-									position={"absolute"}
-									top={2}
-									right={2}
-								/>
-							</Flex>
-						)}
+								<Box position="relative" borderRadius="md" overflow="hidden" border="1px solid" borderColor="gray.200">
+									{mediaType === 'video' ? (
+										<video
+											src={imgUrl}
+											controls
+											style={{
+												width: '100%',
+												height: 'auto',
+												maxHeight: '300px',
+												objectFit: 'contain'
+											}}
+										/>
+									) : (
+										<Image
+											src={imgUrl}
+											alt='Selected media'
+											maxH="300px"
+											w="full"
+											objectFit="contain"
+										/>
+									)}
 
-						{imgUrl && mediaType === 'video' && (
-							<Flex mt={5} w={"full"} position={"relative"} flexDirection="column">
-								<video src={imgUrl} controls style={{ width: '100%', height: 'auto', maxHeight: '60vh', objectFit: 'contain', borderRadius: 6 }} />
-								<Text fontSize='sm' mt={2} color='gray.600'>{videoFileName}</Text>
-								<CloseButton
-									onClick={() => {
-									setImgUrl("");
-									setMediaType(null);
-									setVideoFileName("");
-								}}
-									bg={"gray.800"}
-									position={"absolute"}
-									top={2}
-									right={2}
-								/>
-							</Flex>
+									<CloseButton
+										onClick={() => {
+											setImgUrl("");
+											setMediaType(null);
+											setVideoFileName("");
+										}}
+										position="absolute"
+										top={2}
+										right={2}
+										bg="rgba(0,0,0,0.6)"
+										color="white"
+										_hover={{ bg: "rgba(0,0,0,0.8)" }}
+										size="sm"
+									/>
+								</Box>
+
+								{mediaType === 'video' && videoFileName && (
+									<Text fontSize='xs' color='gray.600' mt={2}>
+										{videoFileName}
+									</Text>
+								)}
+							</Box>
 						)}
 					</ModalBody>
 
-					<ModalFooter>
-						<Button colorScheme='blue' mr={3} onClick={handleCreatePost} isLoading={loading}>
+					<ModalFooter borderTop="1px solid" borderColor="gray.200" gap={3}>
+						<Button
+							variant="ghost"
+							onClick={() => { onClose(); setCreateOpen(false); }}
+							isDisabled={loading}
+						>
+							Cancel
+						</Button>
+						<Button
+							colorScheme='blue'
+							onClick={handleCreatePost}
+							isLoading={loading}
+							isDisabled={!postText.trim() && !imgUrl}
+							loadingText="Posting..."
+						>
 							Post
 						</Button>
 					</ModalFooter>

@@ -10,6 +10,7 @@ import {
 	useColorMode,
 	useColorModeValue,
 } from "@chakra-ui/react";
+import { formatDistanceToNow } from "date-fns";
 import { useRecoilState, useRecoilValue } from "recoil";
 import userAtom from "../atoms/userAtom";
 import { BsCheck2All, BsFillImageFill } from "react-icons/bs";
@@ -18,7 +19,8 @@ import { selectedConversationAtom } from "../atoms/messagesAtom";
 const Conversation = ({ conversation, isOnline }) => {
 	const user = conversation.participants?.[0] || {};
 	const currentUser = useRecoilValue(userAtom);
-	const lastMessage = conversation.lastMessage || { text: "", sender: "" };
+	const lastMessage = conversation.lastMessage || { text: "", sender: "", createdAt: null };
+	const timestamp = lastMessage.createdAt || conversation.updatedAt || conversation.createdAt;
 	const [selectedConversation, setSelectedConversation] = useRecoilState(selectedConversationAtom);
 	const colorMode = useColorMode();
 
@@ -61,9 +63,16 @@ const Conversation = ({ conversation, isOnline }) => {
 			</WrapItem>
 
 			<Stack direction={"column"} fontSize={"sm"}>
-				<Text fontWeight='700' display={"flex"} alignItems={"center"}>
-					{user.username} <Image src='/verified.png' w={4} h={4} ml={1} />
-				</Text>
+				<Flex alignItems="center" justifyContent="space-between" gap={2}>
+					<Text fontWeight='700' display={"flex"} alignItems={"center"}>
+						{user.username} <Image src='/verified.png' w={4} h={4} ml={1} />
+					</Text>
+					{timestamp && (
+						<Text fontSize="xs" color="gray.light">
+							{formatDistanceToNow(new Date(timestamp), { addSuffix: true })}
+						</Text>
+					)}
+				</Flex>
 				<Text fontSize={"xs"} display={"flex"} alignItems={"center"} gap={1}>
 					{currentUser._id === lastMessage.sender ? (
 						<Box color={lastMessage.seen ? "blue.400" : ""}>

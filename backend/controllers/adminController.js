@@ -47,3 +47,26 @@ export const resolveReport = async (req, res) => {
         res.status(500).json({ message: "Server error" });
     }
 };
+
+export const getAllUsers = async (req, res) => {
+    try {
+        const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+        const users = await User.find().select("username name email profilePic createdAt updatedAt").sort({ createdAt: -1 });
+        
+        const usersWithStatus = users.map(user => ({
+            _id: user._id,
+            username: user.username,
+            name: user.name,
+            email: user.email,
+            profilePic: user.profilePic,
+            createdAt: user.createdAt,
+            updatedAt: user.updatedAt,
+            isActive: user.updatedAt >= sevenDaysAgo
+        }));
+        
+        res.json(usersWithStatus);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: "Server error" });
+    }
+};

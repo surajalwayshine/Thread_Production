@@ -1,14 +1,18 @@
 import mongoose from "mongoose";
+import dotenv from "dotenv";
+
+dotenv.config({ path: "backend/.env" });
+
 
 const connectDB = async () => {
 	try {
-		const conn = await mongoose.connect(process.env.MONGO_URI, {
-			// To avoid warnings in the console
-			useNewUrlParser: true,
-			useUnifiedTopology: true,
-		});
+		if (!process.env.MONGO_URI) {
+			throw new Error("Missing MONGO_URI environment variable");
+		}
 
-		console.log(`MongoDB Connected: ${conn.connection.host}`);
+		const conn = await mongoose.connect(process.env.MONGO_URI);
+
+		console.log(`MongoDB Connected: ${conn.connection && conn.connection.host ? conn.connection.host : conn.host || 'unknown'}`);
 
 	} catch (error) {
 		console.error(`Error: ${error.message}`);

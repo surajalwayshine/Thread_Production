@@ -16,6 +16,8 @@ const UserPage = () => {
 	const [posts, setPosts] = useRecoilState(postsAtom);
 	const [fetchingPosts, setFetchingPosts] = useState(true);
 	const [activeTab, setActiveTab] = useState("threads");
+	const [savedPosts, setSavedPosts] = useState([]);
+	const [fetchingSavedPosts, setFetchingSavedPosts] = useState(false);
 	const [replies, setReplies] = useState([]);
 	const [fetchingReplies, setFetchingReplies] = useState(false);
 
@@ -39,23 +41,41 @@ const UserPage = () => {
 		getPosts();
 	}, [username, showToast, setPosts, user, activeTab]);
 
+	       useEffect(() => {
+		       const getReplies = async () => {
+			       if (!user || activeTab !== "replies") return;
+			       setFetchingReplies(true);
+			       try {
+				       const res = await fetch(`/api/posts/user/${username}/replies`);
+				       const data = await res.json();
+				       setReplies(data);
+			       } catch (error) {
+				       showToast("Error", error.message, "error");
+				       setReplies([]);
+			       } finally {
+				       setFetchingReplies(false);
+			       }
+		       };
+		       getReplies();
+	       }, [username, showToast, user, activeTab]);
+
 	useEffect(() => {
-		const getReplies = async () => {
-			if (!user || activeTab !== "replies") return;
-			setFetchingReplies(true);
+		const getSavedPosts = async () => {
+			if (!user || activeTab !== "saved") return;
+			setFetchingSavedPosts(true);
 			try {
-				const res = await fetch(`/api/posts/user/${username}/replies`);
+				const res = await fetch(`/api/posts/saved`, { credentials: "include" });
 				const data = await res.json();
-				setReplies(data);
+				setSavedPosts(Array.isArray(data) ? data : []);
 			} catch (error) {
 				showToast("Error", error.message, "error");
-				setReplies([]);
+				setSavedPosts([]);
 			} finally {
-				setFetchingReplies(false);
+				setFetchingSavedPosts(false);
 			}
 		};
 
-		getReplies();
+		getSavedPosts();
 	}, [username, showToast, user, activeTab]);
 
 	if (!user && loading) {
@@ -103,7 +123,18 @@ const UserPage = () => {
 			)}
 
 			{activeTab === "saved" && (
-				<h1>Saved posts not implemented yet.</h1>
+				<>
+					{!fetchingSavedPosts && savedPosts.length === 0 && <h1>You have no saved posts.</h1>}
+					{fetchingSavedPosts && (
+						<Flex justifyContent={"center"} my={12}>
+							<Spinner size={"xl"} />
+						</Flex>
+					)}
+
+					{savedPosts.map((post) => (
+						<Post key={post._id} post={post} postedBy={post.postedBy} />
+					))}
+				</>
 			)}
 		</>
 	);

@@ -19,6 +19,7 @@ async function sendMessage(req, res) {
 				lastMessage: {
 					text: message,
 					sender: senderId,
+					createdAt: new Date(),
 				},
 			});
 			await conversation.save();
@@ -51,6 +52,7 @@ async function sendMessage(req, res) {
 				lastMessage: {
 					text: message,
 					sender: senderId,
+					createdAt: new Date(),
 				},
 			}),
 		]);

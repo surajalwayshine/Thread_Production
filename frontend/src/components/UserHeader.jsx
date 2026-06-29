@@ -80,6 +80,13 @@ const UserHeader = ({ user, activeTab, setActiveTab }) => {
 					{following ? "Unfollow" : "Follow"}
 				</Button>
 			)}
+			{currentUser?._id !== user._id && user.isPrivate && (
+				<Box p={4} bg="gray.700" borderRadius="md" w="full" textAlign="center">
+					<Text color="white" fontSize="sm">
+						This account is private. Follow to see their posts.
+					</Text>
+				</Box>
+			)}
 			<Flex w={"full"} justifyContent={"space-between"}>
 				<Flex gap={2} alignItems={"center"}>
 					<Text color={"gray.light"}>{user.followers.length} followers</Text>

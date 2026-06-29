@@ -167,21 +167,29 @@ const replyToPost = async (req, res) => {
 
 const getFeedPosts = async (req, res) => {
 	try {
-		const userId = req.user._id;
-		const user = await User.findById(userId);
-		if (!user) {
-			return res.status(404).json({ error: "User not found" });
+		const userId = req.user?._id;
+		let combinedIds = [];
+
+		if (userId) {
+			const user = await User.findById(userId);
+			if (!user) {
+				return res.status(404).json({ error: "User not found" });
+			}
+
+			const following = Array.isArray(user.following) ? user.following.map((f) => f.toString()) : [];
+
+			// Include all public users (isPrivate: false) and the viewer themself.
+			// Private users should NOT appear in the feed even if followed — requirement: only author can view private posts.
+			const publicUsers = await User.find({ isPrivate: false }).select("_id");
+			const publicIds = publicUsers.map((u) => u._id.toString());
+
+			const viewerId = userId.toString();
+			combinedIds = Array.from(new Set([viewerId, ...publicIds]));
+		} else {
+			// For unauthenticated users, only show posts from public users
+			const publicUsers = await User.find({ isPrivate: false }).select("_id");
+			combinedIds = publicUsers.map((u) => u._id.toString());
 		}
-
-		const following = Array.isArray(user.following) ? user.following.map((f) => f.toString()) : [];
-
-		// Include all public users (isPrivate: false) and the viewer themself.
-		// Private users should NOT appear in the feed even if followed — requirement: only author can view private posts.
-		const publicUsers = await User.find({ isPrivate: false }).select("_id");
-		const publicIds = publicUsers.map((u) => u._id.toString());
-
-		const viewerId = userId.toString();
-		const combinedIds = Array.from(new Set([viewerId, ...publicIds]));
 
 		const feedPosts = await Post.find({ postedBy: { $in: combinedIds } })
 			.populate("postedBy", "username name profilePic")
@@ -293,4 +301,57 @@ const deleteReply = async (req, res) => {
 	}
 };
 
-export { createPost, getPost, deletePost, likeUnlikePost, replyToPost, getFeedPosts, getUserPosts, getUserReplies, deleteReply };
+const bookmarkPost = async (req, res) => {
+	try {
+		const { id: postId } = req.params;
+		const userId = req.user._id;
+
+		const post = await Post.findById(postId);
+		if (!post) {
+			return res.status(404).json({ error: "Post not found" });
+		}
+
+		const user = await User.findById(userId);
+		if (!user) {
+			return res.status(404).json({ error: "User not found" });
+		}
+
+		const isBookmarked = user.bookmarks.includes(postId);
+
+		if (isBookmarked) {
+			// Remove bookmark
+			await User.updateOne({ _id: userId }, { $pull: { bookmarks: postId } });
+			res.status(200).json({ message: "Post unbookmarked successfully" });
+		} else {
+			// Add bookmark
+			user.bookmarks.push(postId);
+			await user.save();
+			res.status(200).json({ message: "Post bookmarked successfully" });
+		}
+	} catch (err) {
+		res.status(500).json({ error: err.message });
+	}
+};
+
+const getSavedPosts = async (req, res) => {
+	try {
+		const userId = req.user._id;
+		const user = await User.findById(userId);
+		if (!user) {
+			return res.status(404).json({ error: "User not found" });
+		}
+
+		// Defensive: filter out any nulls if a bookmarked post was deleted
+		let savedPosts = await Post.find({ _id: { $in: user.bookmarks } })
+			.sort({ createdAt: -1 })
+			.populate("postedBy", "username name profilePic");
+		savedPosts = savedPosts.filter(Boolean);
+
+		res.status(200).json(savedPosts);
+	} catch (err) {
+		console.error("Error in getSavedPosts:", err);
+		res.status(500).json({ error: err.message || "Internal server error" });
+	}
+};
+
+export { createPost, getPost, deletePost, likeUnlikePost, replyToPost, getFeedPosts, getUserPosts, getUserReplies, deleteReply, bookmarkPost, getSavedPosts };

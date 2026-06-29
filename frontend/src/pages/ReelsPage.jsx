@@ -1,24 +1,49 @@
-import { Box, IconButton, VStack, Text, Avatar, Flex, Spinner, Menu, MenuButton, MenuList, MenuItem } from "@chakra-ui/react";
+import {
+  Avatar,
+  Box,
+  Button,
+  CloseButton,
+  Flex,
+  FormControl,
+  IconButton,
+  Menu,
+  MenuButton,
+  MenuItem,
+  MenuList,
+  Spinner,
+  Text,
+  Textarea,
+  useDisclosure,
+  VStack,
+} from "@chakra-ui/react";
 import { FaHeart, FaRegComment, FaRegShareSquare, FaBookmark, FaEllipsisH, FaVolumeMute, FaVolumeUp, FaPlay, FaPause } from "react-icons/fa";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useRecoilValue } from "recoil";
+import Comment from "../components/Comment";
+import userAtom from "../atoms/userAtom";
 import useShowToast from "../hooks/useShowToast";
 
 export default function ReelsPage() {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
+  const [selectedPost, setSelectedPost] = useState(null);
+  const [commentText, setCommentText] = useState("");
+  const [isCommentSubmitting, setIsCommentSubmitting] = useState(false);
   const containerRef = useRef();
   const videosRef = useRef({});
   const [showPlayPause, setShowPlayPause] = useState(false);
   const playPauseTimeoutRef = useRef(null);
   const navigate = useNavigate();
   const showToast = useShowToast();
+  const { isOpen, onOpen, onClose } = useDisclosure();
+  const user = useRecoilValue(userAtom);
 
   useEffect(() => {
     const fetchFeed = async () => {
       try {
-        const res = await fetch('/api/posts/feed', { credentials: 'include' });
+        const res = await fetch('/api/posts/feed');
         const data = await res.json();
         // filter for videos
         const videos = (data || []).filter(p => p.mediaType === 'video' || (p.img && p.img.startsWith && p.img.startsWith('data:video')));
@@ -61,6 +86,56 @@ export default function ReelsPage() {
       setPosts(prev => prev.map((p,i) => i===idx ? { ...p, likes: p.likes && p.likes.length ? (p.likes.includes('me') ? p.likes.filter(x=>x!=='me') : [...p.likes,'me']) : ['me'] } : p));
     } catch (err) {
       console.error(err);
+    }
+  };
+
+  const openComments = (post) => {
+    setSelectedPost(post);
+    setCommentText("");
+    onOpen();
+  };
+
+  const closeComments = () => {
+    setSelectedPost(null);
+    setCommentText("");
+    onClose();
+  };
+
+  const handleCommentSubmit = async () => {
+    if (!user) return showToast('Error', 'You must be logged in to comment', 'error');
+    if (!selectedPost || !commentText.trim()) return;
+
+    setIsCommentSubmitting(true);
+    try {
+      const res = await fetch(`/api/posts/reply/${selectedPost._id}`, {
+        method: 'PUT',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ text: commentText.trim() }),
+      });
+      const data = await res.json();
+      if (data.error) {
+        showToast('Error', data.error, 'error');
+        return;
+      }
+
+      setPosts((prev) => prev.map((post) => {
+        if (post._id === selectedPost._id) {
+          return { ...post, replies: [...(post.replies || []), data] };
+        }
+        return post;
+      }));
+
+      setSelectedPost((prev) => prev ? { ...prev, replies: [...(prev.replies || []), data] } : prev);
+      setCommentText("");
+      showToast('Success', 'Comment posted successfully', 'success');
+    } catch (err) {
+      console.error(err);
+      showToast('Error', err.message || 'Failed to post comment', 'error');
+    } finally {
+      setIsCommentSubmitting(false);
     }
   };
 
@@ -249,8 +324,18 @@ export default function ReelsPage() {
                 src={p.postedBy?.profilePic}
                 name={p.postedBy?.username}
                 mr={2}
+                cursor="pointer"
+                onClick={() => navigate(`/${p.postedBy?.username}`)}
+                _hover={{ opacity: 0.8 }}
               />
-              <Text fontWeight="bold">@{p.postedBy?.username}</Text>
+              <Text 
+                fontWeight="bold" 
+                cursor="pointer"
+                onClick={() => navigate(`/${p.postedBy?.username}`)}
+                _hover={{ textDecoration: "underline" }}
+              >
+                @{p.postedBy?.username}
+              </Text>
             </Flex>
 
             <Text fontSize="sm">
@@ -279,7 +364,7 @@ export default function ReelsPage() {
               <IconButton
                 icon={<FaRegComment size={26} />}
                 variant="ghost"
-                onClick={() => navigate(`/${p.postedBy?.username}/post/${p._id}`)}
+                onClick={() => openComments(p)}
               />
               <Text fontSize="xs">{p.replies?.length || 0}</Text>
             </Flex>
@@ -342,6 +427,92 @@ export default function ReelsPage() {
 
         </Box>
       ))}
+
+      {isOpen && selectedPost && (
+        <Box
+          position='fixed'
+          right={0}
+          top={0}
+          bottom={0}
+          w={['100%', '100%', '380px', '420px']}
+          bg='gray.900'
+          color='white'
+          zIndex={25}
+          boxShadow='dark-lg'
+          borderLeft='1px solid'
+          borderColor='gray.700'
+          display='flex'
+          flexDirection='column'
+        >
+          <Flex align='center' justify='space-between' p={4} borderBottom='1px solid' borderColor='gray.700'>
+            <Text fontSize='lg' fontWeight='bold'>Comments</Text>
+            <CloseButton onClick={closeComments} />
+          </Flex>
+
+          <Box flex='1' overflowY='auto' p={4}>
+            <Text mb={4} color='gray.300'>
+              {selectedPost.replies?.length ? `${selectedPost.replies.length} comment${selectedPost.replies.length === 1 ? '' : 's'}` : 'No comments'}
+            </Text>
+
+            {selectedPost.replies && selectedPost.replies.length > 0 ? (
+              selectedPost.replies.map((reply, index) => (
+                <Comment
+                  key={reply._id || index}
+                  reply={reply}
+                  lastReply={index === selectedPost.replies.length - 1}
+                  isCommentOwner={user?._id === reply.userId}
+                />
+              ))
+            ) : (
+              <Text color='gray.500'>No comments</Text>
+            )}
+          </Box>
+
+          <Box p={4} borderTop='1px solid' borderColor='gray.700'>
+            {user ? (
+              <>
+                <FormControl mb={3}>
+                  <Textarea
+                    placeholder='Write a comment...'
+                    value={commentText}
+                    onChange={(e) => setCommentText(e.target.value)}
+                    resize='vertical'
+                    minH='100px'
+                    bg='gray.800'
+                    color='white'
+                    borderColor='gray.600'
+                    _placeholder={{ color: 'gray.500' }}
+                  />
+                </FormControl>
+                <Button
+                  colorScheme='blue'
+                  w='full'
+                  isLoading={isCommentSubmitting}
+                  onClick={handleCommentSubmit}
+                  isDisabled={!commentText.trim()}
+                >
+                  Post Comment
+                </Button>
+              </>
+            ) : (
+              <Box textAlign='center' py={6} px={3}>
+                <Text fontSize='lg' fontWeight='bold' mb={2}>
+                  Want to join the conversation?
+                </Text>
+                <Text color='gray.400' mb={4}>
+                  Sign in to continue
+                </Text>
+                <Button colorScheme='blue' w='full' onClick={() => {
+                  closeComments();
+                  navigate('/auth');
+                }}>
+                  Sign in
+                </Button>
+              </Box>
+            )}
+          </Box>
+        </Box>
+      )}
     </Box>
   );
 }

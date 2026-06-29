@@ -1,27 +1,36 @@
 import { Box, Flex, Spinner } from "@chakra-ui/react";
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useRecoilState, useSetRecoilState } from "recoil";
 import useShowToast from "../hooks/useShowToast";
 import Post from "../components/Post";
-import { useRecoilState } from "recoil";
 import postsAtom from "../atoms/postsAtom";
+import userAtom from "../atoms/userAtom";
 import SuggestedUsers from "../components/SuggestedUsers";
 
 const HomePage = () => {
 	const [posts, setPosts] = useRecoilState(postsAtom);
+	const setUser = useSetRecoilState(userAtom);
 	const [loading, setLoading] = useState(true);
 	const showToast = useShowToast();
+	const navigate = useNavigate();
+
 	useEffect(() => {
 		const getFeedPosts = async () => {
 			setLoading(true);
 			setPosts([]);
 			try {
-				const res = await fetch("/api/posts/feed");
+				const res = await fetch("/api/posts/feed", { credentials: "include" });
 				const data = await res.json();
-				if (data.error) {
-					showToast("Error", data.error, "error");
+				if (!res.ok) {
+					if (res.status === 401) {
+						localStorage.removeItem("user-threads");
+						setUser(null);
+						navigate("/auth");
+					}
+					showToast("Error", data.error || data.message || "Failed to load feed", "error");
 					return;
 				}
-				console.log(data);
 				setPosts(data);
 			} catch (error) {
 				showToast("Error", error.message, "error");
@@ -30,7 +39,7 @@ const HomePage = () => {
 			}
 		};
 		getFeedPosts();
-	}, [showToast, setPosts]);
+	}, [navigate, setPosts, setUser, showToast]);
 
 	return (
 		<Flex gap='10' alignItems={"flex-start"}>

@@ -4,6 +4,7 @@ import { useRecoilValue } from "recoil";
 import userAtom from "../atoms/userAtom";
 import { BsCheck2All } from "react-icons/bs";
 import { useState } from "react";
+import { formatDistanceToNow } from "date-fns";
 
 const Message = ({ ownMessage, message }) => {
 	const selectedConversation = useRecoilValue(selectedConversationAtom);
@@ -14,16 +15,21 @@ const Message = ({ ownMessage, message }) => {
 			{ownMessage ? (
 				<Flex gap={2} alignSelf={"flex-end"}>
 					{message.text && (
-						<Flex bg={"green.800"} maxW={"350px"} p={1} borderRadius={"md"}>
-							<Text color={"white"}>{message.text}</Text>
-							<Box
-								alignSelf={"flex-end"}
-								ml={1}
-								color={message.seen ? "blue.400" : ""}
-								fontWeight={"bold"}
-							>
-								<BsCheck2All size={16} />
-							</Box>
+						<Flex bg={"green.800"} maxW={"350px"} p={1} borderRadius={"md"} flexDirection={"column"}>
+							<Flex alignItems={"center"} justifyContent={"space-between"} mb={1}>
+								<Text color={"white"}>{message.text}</Text>
+								<Box
+									alignSelf={"flex-end"}
+									ml={1}
+									color={message.seen ? "blue.400" : ""}
+									fontWeight={"bold"}
+								>
+									<BsCheck2All size={16} />
+								</Box>
+							</Flex>
+							<Text fontSize={"xs"} color={"gray.300"} textAlign={"right"}>
+								{message.createdAt ? formatDistanceToNow(new Date(message.createdAt), { addSuffix: true }) : ""}
+							</Text>
 						</Flex>
 					)}
 					{message.img && !imgLoaded && (
@@ -40,16 +46,11 @@ const Message = ({ ownMessage, message }) => {
 					)}
 
 					{message.img && imgLoaded && (
-						<Flex mt={5} w={"200px"}>
+						<Flex mt={5} w={"200px"} flexDirection={"column"}>
 							<Image src={message.img} alt='Message image' borderRadius={4} />
-							<Box
-								alignSelf={"flex-end"}
-								ml={1}
-								color={message.seen ? "blue.400" : ""}
-								fontWeight={"bold"}
-							>
-								<BsCheck2All size={16} />
-							</Box>
+							<Text fontSize={"xs"} color={"gray.300"} textAlign={"right"} mt={1}>
+								{message.createdAt ? formatDistanceToNow(new Date(message.createdAt), { addSuffix: true }) : ""}
+							</Text>
 						</Flex>
 					)}
 
@@ -60,9 +61,12 @@ const Message = ({ ownMessage, message }) => {
 					<Avatar src={selectedConversation.userProfilePic} w='7' h={7} />
 
 					{message.text && (
-						<Text maxW={"350px"} bg={"gray.400"} p={1} borderRadius={"md"} color={"black"}>
-							{message.text}
-						</Text>
+						<Flex flexDirection={"column"} maxW={"350px"} bg={"gray.400"} p={1} borderRadius={"md"}>
+							<Text color={"black"}>{message.text}</Text>
+							<Text fontSize={"xs"} color={"gray.500"} textAlign={"right"} mt={1}>
+								{message.createdAt ? formatDistanceToNow(new Date(message.createdAt), { addSuffix: true }) : ""}
+							</Text>
+						</Flex>
 					)}
 					{message.img && !imgLoaded && (
 						<Flex mt={5} w={"200px"}>
@@ -78,8 +82,11 @@ const Message = ({ ownMessage, message }) => {
 					)}
 
 					{message.img && imgLoaded && (
-						<Flex mt={5} w={"200px"}>
+						<Flex mt={5} w={"200px"} flexDirection={"column"}>
 							<Image src={message.img} alt='Message image' borderRadius={4} />
+							<Text fontSize={"xs"} color={"gray.500"} textAlign={"right"} mt={1}>
+								{message.createdAt ? formatDistanceToNow(new Date(message.createdAt), { addSuffix: true }) : ""}
+							</Text>
 						</Flex>
 					)}
 				</Flex>
