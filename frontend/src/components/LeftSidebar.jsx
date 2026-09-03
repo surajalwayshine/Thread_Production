@@ -1,7 +1,10 @@
 import {
     Box,
     VStack,
+    InputGroup,
+    HStack, 
     Input,
+    InputLeftElement,
     Avatar,
     Link,
     List,
@@ -39,7 +42,20 @@ export default function LeftSidebar() {
     const mobileBg = useColorModeValue("gray.50", "gray.800");
     const mobileColor = useColorModeValue("gray.800", "gray.100");
     const mobileBorder = useColorModeValue("gray.200", "gray.700");
+    const sidebarBg = useColorModeValue("white", "gray.900");
+    const sidebarBorder = useColorModeValue("gray.200", "gray.800");
+    const itemHoverBg = useColorModeValue("gray.100", "gray.800");
+    const activeIconBg = useColorModeValue("gray.100", "gray.800");
+    const modalBg = useColorModeValue("white", "gray.900");
+    const modalBorder = useColorModeValue("gray.100", "gray.800");
+    const searchRowHoverBg = useColorModeValue("gray.50", "gray.800");
+    const secondaryTextColor = useColorModeValue("gray.500", "gray.400");
+    const itemDividerColor = useColorModeValue("gray.100", "gray.800");
     const [hover, setHover] = useState(false);
+    const handleCloseSearch = () => {
+        setSearchOpen(false);
+        setQuery("");
+        };
 
     useEffect(() => {
         if (!query) {
@@ -73,206 +89,492 @@ export default function LeftSidebar() {
                 left={0}
                 top={0}
                 height="100vh"
-                width={hover ? "220px" : "72px"}
+                width={hover ? "240px" : "76px"}
                 zIndex={20}
-                display={{ base: "none", md: "flex" }}
-                alignItems="center"
-                justifyContent="center"
-                bg={useColorModeValue("gray.50", "gray.900")}
-                borderRightWidth={1}
-                borderRightColor={useColorModeValue("gray.100", "gray.700")}
-                p={3}
-                transition="width 0.12s"
+                display={{ base: "none", md: "block" }}
+                bg={sidebarBg}
+                borderRightWidth="1px"
+                borderRightColor={sidebarBorder}
+                px={3}
+                py={5}
+                transition="width 0.2s ease-in-out"
                 onMouseEnter={() => setHover(true)}
                 onMouseLeave={() => setHover(false)}
             >
-                <VStack spacing={6} align="center" height="100%" justifyContent="space-between">
-                    <VStack spacing={6} align="stretch" mt={4} width="100%">
-                        {user ? (
-                            <Link as={RouterLink} to={`/${user?.username}`}>
-                                <Flex align="center" px={3} py={2} borderRadius={8} _hover={{ bg: useColorModeValue("gray.50", "gray.800") }}>
-                                    <Avatar name={user?.name} src={user?.profilePic} size="sm" />
-                                    {hover && <Text ml={4} fontWeight={600}>Profile</Text>}
-                                </Flex>
-                            </Link>
-                        ) : (
-                            <Link as={RouterLink} to={`/`}>
-                                <Flex align="center" px={3} py={2} borderRadius={8} _hover={{ bg: useColorModeValue("gray.50", "gray.800") }}>
-                                    <Box w={10} h={10} borderRadius="full" display="flex" alignItems="center" justifyContent="center" bg={useColorModeValue("gray.50", "gray.800")}>
-                                        <AiOutlineHome size={22} />
-                                    </Box>
-                                    {hover && <Text ml={4} fontWeight={600}>Home</Text>}
-                                </Flex>
-                            </Link>
+                <Flex direction="column" height="100%" justify="space-between" align="stretch">
+                {/* Upper Navigation Items */}
+                <VStack spacing={2} align="stretch" width="100%">
+                    {user ? (
+                    <Link 
+                        as={RouterLink} 
+                        to={`/${user?.username}`} 
+                        _hover={{ textDecoration: "none" }}
+                    >
+                        <Flex
+                        align="center"
+                        px={3}
+                        py={3}
+                        borderRadius="xl"
+                        cursor="pointer"
+                        _hover={{ bg: itemHoverBg }}
+                        transition="background 0.15s ease"
+                        >
+                        <Avatar name={user?.name} src={user?.profilePic} size="xs" mx={1} />
+                        {hover && (
+                            <Text ml={4} fontSize="sm" fontWeight={500} noOfLines={1}>
+                            Profile
+                            </Text>
                         )}
-                        {/* <Link as={RouterLink} to={`/`} _hover={{ textDecoration: "none" }}>
-                            <Flex align="center" px={3} py={2} borderRadius={8} _hover={{ bg: useColorModeValue("gray.50", "gray.800") }}>
-                                <Box w={10} h={10} borderRadius="full" display="flex" alignItems="center" justifyContent="center" bg={useColorModeValue("gray.50", "gray.800")}>
-                                    <RxAvatar size={22} />
-                                </Box>
-                                {hover && <Text ml={4} fontWeight={600}>Home1</Text>}
-                            </Flex>
-                        </Link> */}
-
-                        {/* <Flex align="center" px={3} py={2} borderRadius={8} _hover={{ bg: useColorModeValue("gray.50", "gray.800") }}>
-                            <IconButton aria-label="Home" icon={<AiOutlineHome />} variant="ghost" size="lg" _hover={{ bg: "transparent" }} />
-                            {hover && <Text ml={4} fontWeight={600}>Home2</Text>}
-                        </Flex> */}
-
-                        <Flex align="center" px={3} py={2} borderRadius={8} _hover={{ bg: useColorModeValue("gray.50", "gray.800") }} onClick={() => navigate('/reels')} >
-                            <IconButton aria-label="Reels" icon={<FaPlay />} variant="ghost" size="lg" _hover={{ bg: "transparent" }}  />
-                            {hover && <Text ml={4} fontWeight={600}>Reels</Text> }
                         </Flex>
-
-                        <Flex align="center" px={3} py={2} borderRadius={8} _hover={{ bg: useColorModeValue("gray.50", "gray.800") }} onClick={() => setSearchOpen(true)}  >
-                            <IconButton aria-label="Search users" icon={<FaSearch />} variant="ghost" size="lg" onClick={() => setSearchOpen(true)} _hover={{ bg: "transparent" }} />
-                            {hover && <Text ml={4} fontWeight={600}>Search</Text>}
+                    </Link>
+                    ) : (
+                    <Link as={RouterLink} to="/" _hover={{ textDecoration: "none" }}>
+                        <Flex
+                        align="center"
+                        px={3}
+                        py={3}
+                        borderRadius="xl"
+                        cursor="pointer"
+                        _hover={{ bg: itemHoverBg }}
+                        transition="background 0.15s ease"
+                        >
+                        <IconButton
+                            aria-label="Home"
+                            icon={<AiOutlineHome size={22} />}
+                            variant="ghost"
+                            minW="auto"
+                            height="auto"
+                            _hover={{ bg: "transparent" }}
+                            _active={{ bg: "transparent" }}
+                            mx={1}
+                        />
+                        {hover && (
+                            <Text ml={4} fontSize="sm" fontWeight={500}>
+                            Home
+                            </Text>
+                        )}
                         </Flex>
+                    </Link>
+                    )}
 
-                        <Link as={RouterLink} to={`/chat`}>
-                            <Flex align="center" px={3} py={2} borderRadius={8} _hover={{ bg: useColorModeValue("gray.50", "gray.800") }}>
-                                <IconButton aria-label="Chat" icon={<BsFillChatQuoteFill />} variant="ghost" size="lg" _hover={{ bg: "transparent" }} />
-                                {hover && <Text ml={4} fontWeight={600}>Messages</Text>}
-                            </Flex>
-                        </Link>
+                    <Flex
+                    align="center"
+                    px={3}
+                    py={3}
+                    borderRadius="xl"
+                    cursor="pointer"
+                    _hover={{ bg: itemHoverBg }}
+                    transition="background 0.15s ease"
+                    onClick={() => navigate("/reels")}
+                    >
+                    <IconButton
+                        aria-label="Reels"
+                        icon={<FaPlay size={18} />}
+                        variant="ghost"
+                        minW="auto"
+                        height="auto"
+                        _hover={{ bg: "transparent" }}
+                        _active={{ bg: "transparent" }}
+                        mx={1}
+                    />
+                    {hover && (
+                        <Text ml={4} fontSize="sm" fontWeight={500}>
+                        Reels
+                        </Text>
+                    )}
+                    </Flex>
 
-                        {/* {user?.isAdmin && (
-                            <Link as={RouterLink} to={`/admin`}>
-                                <Flex align="center" px={3} py={2} borderRadius={8} _hover={{ bg: useColorModeValue("gray.50", "gray.800") }}>
-                                    <IconButton aria-label="Admin" icon={<MdAdminPanelSettings />} variant="ghost" size="lg" _hover={{ bg: "transparent" }} />
-                                    {hover && <Text ml={4} fontWeight={600}>Admin</Text>}
-                                </Flex>
-                            </Link>
-                        )} */}
-                    </VStack>
+                    <Flex
+                    align="center"
+                    px={3}
+                    py={3}
+                    borderRadius="xl"
+                    cursor="pointer"
+                    _hover={{ bg: itemHoverBg }}
+                    transition="background 0.15s ease"
+                    onClick={() => setSearchOpen(true)}
+                    >
+                    <IconButton
+                        aria-label="Search users"
+                        icon={<FaSearch size={18} />}
+                        variant="ghost"
+                        minW="auto"
+                        height="auto"
+                        _hover={{ bg: "transparent" }}
+                        _active={{ bg: "transparent" }}
+                        mx={1}
+                    />
+                    {hover && (
+                        <Text ml={4} fontSize="sm" fontWeight={500}>
+                        Search
+                        </Text>
+                    )}
+                    </Flex>
 
-                    <VStack spacing={4} mb={4} width="100%">
-                        <Flex align="center" px={3} py={2} borderRadius={8} justifyContent="center">
-                            <IconButton aria-label="Create post" icon={<AddIcon />} variant="outline" colorScheme="teal" size="md" onClick={() => setCreateOpen(true)} />
-                            {hover && <Text ml={4} fontWeight={600}>Create</Text>}
-                        </Flex>
-
-                        <Link as={RouterLink} to={`/settings`}>
-                            <Flex align="center" px={3} py={2} borderRadius={8} _hover={{ bg: useColorModeValue("gray.50", "gray.800") }}>
-                                <IconButton aria-label="Settings" icon={<MdOutlineSettings />} variant="ghost" size="lg" _hover={{ bg: "transparent" }} />
-                                {hover && <Text ml={4} fontWeight={600}>Settings</Text>}
-                            </Flex>
-                        </Link>
-                        <Link as="a" href="https://product-trust.onrender.com/" target="_blank" rel="noopener noreferrer" _hover={{ textDecoration: "none" }}>
-                            <Flex align="center" px={3} py={2} borderRadius={8} _hover={{ bg: useColorModeValue("gray.50", "gray.800") }}>
-                                <IconButton aria-label="Shopping" icon={<FaShoppingBag />} variant="ghost" size="sm" _hover={{ bg: "transparent" }} ml={2} color={mobileColor} />
-                                {hover && <Text ml={4} fontWeight={600}>Shopping</Text>}
-                            </Flex>
-                        </Link>
-
-                        
-                    </VStack>
+                    <Link as={RouterLink} to="/chat" _hover={{ textDecoration: "none" }} width="100%">
+                    <Flex
+                        align="center"
+                        px={3}
+                        py={3}
+                        borderRadius="xl"
+                        cursor="pointer"
+                        _hover={{ bg: itemHoverBg }}
+                        transition="background 0.15s ease"
+                    >
+                        <IconButton
+                        aria-label="Chat"
+                        icon={<BsFillChatQuoteFill size={18} />}
+                        variant="ghost"
+                        minW="auto"
+                        height="auto"
+                        _hover={{ bg: "transparent" }}
+                        _active={{ bg: "transparent" }}
+                        mx={1}
+                        />
+                        {hover && (
+                        <Text ml={4} fontSize="sm" fontWeight={500}>
+                            Messages
+                        </Text>
+                        )}
+                    </Flex>
+                    </Link>
                 </VStack>
+
+                {/* Footer Navigation Items */}
+                <VStack spacing={2} align="stretch" width="100%">
+                    <Flex
+                    align="center"
+                    px={3}
+                    py={2}
+                    borderRadius="xl"
+                    cursor="pointer"
+                    onClick={() => setCreateOpen(true)}
+                    >
+                    <IconButton
+                        aria-label="Create post"
+                        icon={<AddIcon fontSize="xs" />}
+                        variant="solid"
+                        colorScheme="teal"
+                        size="sm"
+                        borderRadius="lg"
+                        mx={hover ? 0 : "auto"}
+                    />
+                    {hover && (
+                        <Text ml={4} fontSize="sm" fontWeight={600} color="teal.500">
+                        Create Post
+                        </Text>
+                    )}
+                    </Flex>
+
+                    <Link as={RouterLink} to="/settings" _hover={{ textDecoration: "none" }}>
+                    <Flex
+                        align="center"
+                        px={3}
+                        py={3}
+                        borderRadius="xl"
+                        cursor="pointer"
+                        _hover={{ bg: itemHoverBg }}
+                        transition="background 0.15s ease"
+                    >
+                        <IconButton
+                        aria-label="Settings"
+                        icon={<MdOutlineSettings size={22} />}
+                        variant="ghost"
+                        minW="auto"
+                        height="auto"
+                        _hover={{ bg: "transparent" }}
+                        _active={{ bg: "transparent" }}
+                        mx={1}
+                        />
+                        {hover && (
+                        <Text ml={4} fontSize="sm" fontWeight={500}>
+                            Settings
+                        </Text>
+                        )}
+                    </Flex>
+                    </Link>
+
+                    <Link 
+                    as="a" 
+                    href="https://product-trust.onrender.com/" 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    _hover={{ textDecoration: "none" }}
+                    >
+                    <Flex
+                        align="center"
+                        px={3}
+                        py={3}
+                        borderRadius="xl"
+                        cursor="pointer"
+                        _hover={{ bg: itemHoverBg }}
+                        transition="background 0.15s ease"
+                    >
+                        <IconButton
+                        aria-label="Shopping"
+                        icon={<FaShoppingBag size={18} />}
+                        variant="ghost"
+                        minW="auto"
+                        height="auto"
+                        _hover={{ bg: "transparent" }}
+                        _active={{ bg: "transparent" }}
+                        mx={1}
+                        />
+                        {hover && (
+                        <Text ml={4} fontSize="sm" fontWeight={500}>
+                            Shopping
+                        </Text>
+                        )}
+                    </Flex>
+                    </Link>
+                </VStack>
+                </Flex>
             </Box>
 
             {/* Mobile bottom navbar */}
             <Box
                 position="fixed"
-                bottom={4}
+                bottom={5}
                 left="50%"
                 transform="translateX(-50%)"
-                zIndex={20}
+                zIndex={30}
                 display={{ base: "flex", md: "none" }}
+                width="calc(100% - 32px)"
+                maxWidth="420px"
+                justifyContent="center"
             >
-                <Flex
-                    bg={mobileBg}
+                <HStack
+                width="100%"
+                justify="space-between"
+                align="center"
+                bg={mobileBg}
+                backdropFilter="blur(12px)"
+                px={3}
+                py={2}
+                borderRadius="full"
+                boxShadow="2xl"
+                borderWidth="1px"
+                borderColor={mobileBorder}
+                spacing={1}
+                >
+                {/* Home / Profile Trigger */}
+                {user ? (
+                    <Link 
+                    as={RouterLink} 
+                    to={`/${user.username}`} 
+                    display="flex"
+                    alignItems="center"
+                    justifyContent="center"
                     p={2}
                     borderRadius="full"
-                    align="center"
-                    boxShadow="md"
-                    borderWidth="1px"
-                    borderColor={mobileBorder}
+                    _hover={{ textDecoration: "none" }}
+                    _active={{ bg: activeIconBg }}
+                    >
+                    <Avatar name={user.name} src={user.profilePic} size="xs" />
+                    </Link>
+                ) : (
+                    <Link 
+                    as={RouterLink} 
+                    to="/" 
+                    display="flex"
+                    _hover={{ textDecoration: "none" }}
+                    >
+                    <IconButton 
+                        aria-label="Home" 
+                        icon={<AiOutlineHome size={20} />} 
+                        variant="ghost" 
+                        color={mobileColor}
+                        borderRadius="full"
+                        _hover={{ bg: "transparent" }}
+                        _active={{ bg: activeIconBg }}
+                    />
+                    </Link>
+                )}
+
+                {/* Search Trigger */}
+                <IconButton
+                    aria-label="Search users"
+                    icon={<FaSearch size={16} />}
+                    variant="ghost"
+                    color={mobileColor}
+                    borderRadius="full"
+                    onClick={() => setSearchOpen(true)}
+                    _hover={{ bg: "transparent" }}
+                    _active={{ bg: activeIconBg }}
+                />
+
+                {/* Reels Link */}
+                <Link as={RouterLink} to="/reels" display="flex">
+                    <IconButton 
+                    aria-label="Reels" 
+                    icon={<FaPlay size={16} />} 
+                    variant="ghost" 
+                    color={mobileColor}
+                    borderRadius="full"
+                    _hover={{ bg: "transparent" }}
+                    _active={{ bg: activeIconBg }}
+                    />
+                </Link>
+
+                {/* Action / Create Trigger */}
+                <IconButton
+                    aria-label="Create post"
+                    icon={<AddIcon boxSize={3} />}
+                    variant="solid"
+                    colorScheme="teal"
+                    size="sm"
+                    borderRadius="full"
+                    onClick={() => setCreateOpen(true)}
+                    boxShadow="sm"
+                />
+
+                {/* Chat Link */}
+                <Link as={RouterLink} to="/chat" display="flex">
+                    <IconButton 
+                    aria-label="Chat" 
+                    icon={<BsFillChatQuoteFill size={16} />} 
+                    variant="ghost" 
+                    color={mobileColor}
+                    borderRadius="full"
+                    _hover={{ bg: "transparent" }}
+                    _active={{ bg: activeIconBg }}
+                    />
+                </Link>
+
+                {/* Settings Link */}
+                <Link as={RouterLink} to="/settings" display="flex">
+                    <IconButton 
+                    aria-label="Settings" 
+                    icon={<MdOutlineSettings size={20} />} 
+                    variant="ghost" 
+                    color={mobileColor}
+                    borderRadius="full"
+                    _hover={{ bg: "transparent" }}
+                    _active={{ bg: activeIconBg }}
+                    />
+                </Link>
+
+                {/* External Marketplace Link */}
+                <Link 
+                    as="a" 
+                    href="https://product-trust.onrender.com/" 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    display="flex"
+                    _hover={{ textDecoration: "none" }}
                 >
-                    {user ? (
-                        <Link as={RouterLink} to={`/${user.username}`} p={1} _hover={{ textDecoration: "none" }}>
-                            <Avatar name={user.name} src={user.profilePic} size="sm" />
-                        </Link>
-                    ) : (
-                        <Link as={RouterLink} to={`/`} p={1} _hover={{ textDecoration: "none" }}>
-                            <IconButton aria-label="Home" icon={<AiOutlineHome />} variant="ghost" size="sm" _hover={{ bg: "transparent" }} color={mobileColor} />
-                        </Link>
-                    )}
-
-                    <IconButton
-                        aria-label="Search users"
-                        icon={<FaSearch />}
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setSearchOpen(true)}
-                        _hover={{ bg: "transparent" }}
-                        ml={2}
-                        color={mobileColor}
+                    <IconButton 
+                    aria-label="Shopping" 
+                    icon={<FaShoppingBag size={16} />} 
+                    variant="ghost" 
+                    color={mobileColor}
+                    borderRadius="full"
+                    _hover={{ bg: "transparent" }}
+                    _active={{ bg: activeIconBg }}
                     />
-
-                    <Link as={RouterLink} to={`/reels`}>
-                        <IconButton aria-label="Reels" icon={<FaPlay />} variant="ghost" size="sm" _hover={{ bg: "transparent" }} ml={2} color={mobileColor} />
-                    </Link>
-
-                    <IconButton
-                        aria-label="Create post"
-                        icon={<AddIcon />}
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setCreateOpen(true)}
-                        _hover={{ bg: "transparent" }}
-                        ml={2}
-                        color={mobileColor}
-                    />
-
-                    <Link as={RouterLink} to={`/chat`}>
-                        <IconButton aria-label="Chat" icon={<BsFillChatQuoteFill />} variant="ghost" size="sm" _hover={{ bg: "transparent" }} ml={2} color={mobileColor} />
-                    </Link>
-
-                    <Link as={RouterLink} to={`/settings`}>
-                        <IconButton aria-label="Settings" icon={<MdOutlineSettings />} variant="ghost" size="sm" _hover={{ bg: "transparent" }} ml={2} color={mobileColor} />
-                    </Link>
-
-                    <Link as="a" href="https://product-trust.onrender.com/" target="_blank" rel="noopener noreferrer" _hover={{ textDecoration: "none" }}>
-                        <IconButton aria-label="Shopping" icon={<FaShoppingBag />} variant="ghost" size="sm" _hover={{ bg: "transparent" }} ml={2} color={mobileColor} />
-                    </Link>
-                </Flex>
+                </Link>
+                </HStack>
             </Box>
 
             {searchOpen && (
-                <Box position="fixed" inset={0} zIndex={50} bg="blackAlpha.600" display="flex" alignItems="center" justifyContent="center">
-                    <Box bg={"white"} color="gray.800" p={4} borderRadius={8} width={{ base: "90%", md: "600px" }} boxShadow="lg">
-                        <Flex mb={2} alignItems="center" justifyContent="space-between">
-                            <Input
-                                placeholder="Search users by username or name..."
-                                value={query}
-                                onChange={(e) => setQuery(e.target.value)}
-                                autoFocus
-                                mr={2}
-                            />
-                            <CloseButton onClick={() => { setSearchOpen(false); setQuery(""); }} />
-                        </Flex>
+                <Box
+                    position="fixed"
+                    inset={0}
+                    zIndex={50}
+                    bg="blackAlpha.600"
+                    backdropFilter="blur(4px)"
+                    display="flex"
+                    alignItems="flex-start"
+                    justifyContent="center"
+                    pt={{ base: "10vh", md: "15vh" }}
+                    px={4}
+                    onKeyDown={(e) => e.key === "Escape" && handleCloseSearch()}
+                >
+                    <Box
+                    bg={modalBg}
+                    borderWidth="1px"
+                    borderColor={modalBorder}
+                    p={4}
+                    borderRadius="xl"
+                    width="100%"
+                    maxWidth="540px"
+                    boxShadow="2xl"
+                    onClick={(e) => e.stopPropagation()} // Prevents accidental closing when clicking modal content
+                    >
+                    {/* Header Row */}
+                    <Flex mb={4} alignItems="center" gap={3}>
+                        <InputGroup size="md">
+                        <InputLeftElement pointerEvents="none" children={<FaSearch color="gray.400" size={14} />} />
+                        <Input
+                            placeholder="Search users by name or username..."
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            autoFocus
+                            variant="filled"
+                            borderRadius="lg"
+                            _focus={{
+                            bg: useColorModeValue("white", "gray.800"),
+                            borderColor: "teal.500",
+                            }}
+                        />
+                        </InputGroup>
+                        <CloseButton onClick={handleCloseSearch} size="lg" borderRadius="full" />
+                    </Flex>
 
-                        <Box maxH="400px" overflowY="auto">
-                            {loading ? (
-                                <Spinner />
-                            ) : results.length ? (
-                                <List>
-                                    {results.map((u) => (
-                                        <ListItem key={u._id} cursor="pointer" onClick={() => { navigate(`/${u.username}`); setSearchOpen(false); setQuery(""); }} p={2} _hover={{ bg: "gray.50" }}>
-                                            <Text fontWeight={600}>{u.username}</Text>
-                                            <Text fontSize="sm">{u.name}</Text>
-                                        </ListItem>
-                                    ))}
-                                </List>
-                            ) : query ? (
-                                <Text fontSize="sm" color="gray.500">No users found</Text>
-                            ) : (
-                                <Text fontSize="sm" color="gray.500">Type to search users</Text>
-                            )}
-                        </Box>
+                    {/* Results Box */}
+                    <Box maxH="360px" overflowY="auto" px={1}>
+                        {loading ? (
+                        <Flex justify="center" align="center" py={8}>
+                            <Spinner color="teal.500" size="md" thickness="3px" />
+                        </Flex>
+                        ) : results.length ? (
+                        <VStack spacing={0} align="stretch">
+                            {results.map((u) => (
+                            <Flex
+                                key={u._id}
+                                cursor="pointer"
+                                onClick={() => {
+                                navigate(`/${u.username}`);
+                                handleCloseSearch();
+                                }}
+                                align="center"
+                                p={3}
+                                borderRadius="lg"
+                                _hover={{ bg: searchRowHoverBg }}
+                                transition="background 0.15s ease"
+                                borderBottom="1px solid"
+                                borderBottomColor={itemDividerColor}
+                                _last={{ borderBottom: "none" }}
+                            >
+                                <Avatar size="sm" name={u.name} src={u.profilePic} mr={3} />
+                                <Box minW={0}>
+                                <Text fontWeight={600} fontSize="sm" isTruncated>
+                                    {u.username}
+                                </Text>
+                                <Text fontSize="xs" color={secondaryTextColor} isTruncated>
+                                    {u.name}
+                                </Text>
+                                </Box>
+                            </Flex>
+                            ))}
+                        </VStack>
+                        ) : query.trim() ? (
+                        <Flex direction="column" align="center" justify="center" py={8}>
+                            <Text fontSize="sm" color={secondaryTextColor} fontWeight={500}>
+                            No users found
+                            </Text>
+                        </Flex>
+                        ) : (
+                        <Flex direction="column" align="center" justify="center" py={8}>
+                            <Text fontSize="sm" color={secondaryTextColor} fontWeight={500}>
+                            Type a name to begin searching
+                            </Text>
+                        </Flex>
+                        )}
+                    </Box>
                     </Box>
                 </Box>
-            )}
+                )}
         </>
     );
 }
