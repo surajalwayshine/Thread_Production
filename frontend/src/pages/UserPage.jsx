@@ -8,6 +8,7 @@ import useGetUserProfile from "../hooks/useGetUserProfile";
 import { useRecoilState } from "recoil";
 import postsAtom from "../atoms/postsAtom";
 import Comment from "../components/Comment";
+import usePageMetadata from "../hooks/usePageMetadata";
 
 const UserPage = () => {
 	const { user, loading } = useGetUserProfile();
@@ -20,6 +21,12 @@ const UserPage = () => {
 	const [fetchingSavedPosts, setFetchingSavedPosts] = useState(false);
 	const [replies, setReplies] = useState([]);
 	const [fetchingReplies, setFetchingReplies] = useState(false);
+
+	usePageMetadata({
+		title: user ? `${user.name || user.username} (@${user.username}) | Threads Clone` : "Profile | Threads Clone",
+		description: user?.bio || `View public posts and profile details from @${username} on Threads Clone.`,
+		noindex: loading || !user || user.isPrivate,
+	});
 
 	useEffect(() => {
 		const getPosts = async () => {
