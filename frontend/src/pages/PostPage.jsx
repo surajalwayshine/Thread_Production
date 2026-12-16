@@ -10,6 +10,7 @@ import userAtom from "../atoms/userAtom";
 import { DeleteIcon } from "@chakra-ui/icons";
 import PostOptions from "../components/PostOptions";
 import postsAtom from "../atoms/postsAtom";
+import usePageMetadata from "../hooks/usePageMetadata";
 
 const PostPage = () => {
 	const [author, setAuthor] = useState(null);
@@ -23,6 +24,12 @@ const PostPage = () => {
 	const [videoElement, setVideoElement] = useState(null);
 
 	const currentPost = posts[0];
+
+	usePageMetadata({
+		title: currentPost && author ? `${author.name || author.username} on Threads Clone` : "Post | Threads Clone",
+		description: currentPost?.text || "View this public post on Threads Clone.",
+		noindex: !currentPost || !author || author.isPrivate,
+	});
 
 	useEffect(() => {
 		const getPost = async () => {

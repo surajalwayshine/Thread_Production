@@ -16,11 +16,36 @@ import { SettingsPage } from "./pages/SettingsPage";
 import FollowingPage from "./pages/FollowingPage";
 import AdminPage from "./pages/AdminPage";
 import ReelsPage from "./pages/ReelsPage";
+import { useEffect } from "react";
+
+const canonicalOrigin = "https://www.shaw.qzz.io";
 
 function App() {
 	const user = useRecoilValue(userAtom);
 	const { pathname } = useLocation();
 	const isMobile = useBreakpointValue({ base: true, md: false });
+
+	useEffect(() => {
+		const isPublicProfile = /^\/[^/]+$/.test(pathname) && !["/auth", "/chat", "/settings", "/following", "/update", "/admin"].includes(pathname);
+		const isPublicPost = /^\/[^/]+\/post\/[^/]+$/.test(pathname);
+		const isPublicRoute = pathname === "/reels" || isPublicProfile || isPublicPost;
+		let robots = document.head.querySelector('meta[name="robots"]');
+		if (!robots) {
+			robots = document.createElement("meta");
+			robots.name = "robots";
+			document.head.appendChild(robots);
+		}
+		robots.content = isPublicRoute ? "index,follow" : "noindex,nofollow";
+
+		let canonical = document.head.querySelector('link[rel="canonical"]');
+		if (!canonical) {
+			canonical = document.createElement("link");
+			canonical.rel = "canonical";
+			document.head.appendChild(canonical);
+		}
+		canonical.href = new URL(pathname, canonicalOrigin).href;
+	}, [pathname]);
+
 	return pathname === "/reels" && isMobile ? (
 		/* full-screen reels without header/sidebar on mobile */
 		<Box w='full' h='100vh'>
